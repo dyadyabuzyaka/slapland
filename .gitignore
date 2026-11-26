@@ -1,0 +1,11 @@
+build/
+build-*/
+*.o
+*.obj
+CMakeCache.txt
+CMakeLists.txt.user
+CMakeFiles/
+Makefile
+cmake_install.cmake
+.qtc_clangd/
+

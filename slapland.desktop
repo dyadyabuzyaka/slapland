@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Slapland
+Name[ru]=Шлепляндия
+GenericName=Arcade Game
+GenericName[ru]=Аркадная игра
+Exec=slapland
+Icon=slapland
+Categories=Game;ArcadeGame;
+Keywords=slapland;octopus;ice;arcade;шлепляндия;осьминоги;
+Comment=Slap the octopuses and dodge the ice!
+Comment[ru]=Шлепай осьминогов и уворачивайся от глыб!
+Terminal=false
+StartupNotify=true
+StartupWMClass=slapland
+

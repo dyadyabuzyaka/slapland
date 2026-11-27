@@ -150,7 +150,7 @@ const StarBrushes &starBrushes()
     return b;
 }
 
-} // namespace
+}
 
 class StarRenderer
 {

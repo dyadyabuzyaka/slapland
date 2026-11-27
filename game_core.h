@@ -72,7 +72,7 @@
 #include <windows.h>
 #endif
 
-inline const QString GAME_VERSION = QStringLiteral("v0.8a");
+inline const QString GAME_VERSION = QStringLiteral("v0.8b");
 inline const QString AUTHOR_NICK = QStringLiteral("dyadyabuzyaka");
 
 inline constexpr int DESIGN_W = 1280;

@@ -513,7 +513,7 @@ void GameWidget::restartRun(bool resetSky)
     m_lastCharN = -1.0;
     m_lastCharW = -1.0;
 
-    if (resetSky)
+    if (resetSky && !m_skyFrozen)
         m_sky.restart();
 
     m_audio->restartRunMusic();
@@ -1056,9 +1056,11 @@ void GameWidget::applyMenuState()
     m_menuPanel->setVisible(inMenu && !m_settingsOpen);
     m_infoPanel->setVisible(inMenu && !m_settingsOpen);
     m_settingsPanel->setVisible(inMenu && m_settingsOpen);
-    m_targetEdit->setEnabled(m_uiState == UiState::MainMenu ||
-                             m_uiState == UiState::GameOver ||
-                             m_uiState == UiState::Win);
+
+    const bool targetVisible = (m_uiState == UiState::MainMenu ||
+                                m_uiState == UiState::Win);
+    m_targetLabel->setVisible(targetVisible);
+    m_targetEdit->setVisible(targetVisible);
 
     if (inMenu && !m_settingsOpen) {
         const bool showStart = (m_uiState == UiState::MainMenu ||

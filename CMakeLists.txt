@@ -25,7 +25,7 @@ pkg_check_modules(FFMPEG REQUIRED IMPORTED_TARGET
 add_executable(slapland
     main.cpp
     audio.cpp audio.h
-    characters.cpp characters.h
+    characters.h
     ice_block.h
     particles.h
     sky.h

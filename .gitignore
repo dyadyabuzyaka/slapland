@@ -1,11 +1,21 @@
+# Сборка
 build/
 build-*/
 *.o
 *.obj
 CMakeCache.txt
-CMakeLists.txt.user
 CMakeFiles/
-Makefile
 cmake_install.cmake
+install_manifest.txt
+Makefile
+
+# Qt Creator
 .qtc_clangd/
+CMakeLists.txt.user*
+
+# Локальные артефакты: образы, архивы
+AppDir/
+dist/
+*.AppImage
+*.zip
 

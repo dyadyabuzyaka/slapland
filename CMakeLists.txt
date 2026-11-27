@@ -41,6 +41,28 @@ target_link_libraries(slapland PRIVATE
     Qt6::Multimedia
     PkgConfig::FFMPEG)
 
+if(WIN32 AND NOT BUILD_SHARED_LIBS)
+    foreach(_pc IN ITEMS libavformat libavcodec libavutil libswresample)
+        execute_process(
+            COMMAND ${PKG_CONFIG_EXECUTABLE} --static --libs ${_pc}
+            OUTPUT_VARIABLE _pc_out
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+            ERROR_QUIET)
+        if(_pc_out)
+            string(REPLACE "-l" "" _pc_libs "${_pc_out}")
+            separate_arguments(_pc_libs)
+            target_link_libraries(slapland PRIVATE ${_pc_libs})
+        endif()
+        unset(_pc_out)
+        unset(_pc_libs)
+    endforeach()
+    target_link_libraries(slapland PRIVATE mpg123)
+endif()
+
+if(WIN32)
+    target_sources(slapland PRIVATE slapland.rc)
+endif()
+
 target_compile_definitions(slapland PRIVATE
     SLAPLAND_INSTALL_RESOURCE_DIR="${CMAKE_INSTALL_FULL_DATADIR}/slapland")
 

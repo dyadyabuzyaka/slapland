@@ -1,0 +1,63 @@
+CREDITS / АВТОРСТВО И ЛИЦЕНЗИИ РЕСУРСОВ
+=======================================
+
+Slapland (Шлёпляндия) v0.8a
+Author / Автор: dyadyabuzyaka <dyadyabuzyaka@yandex.ru>
+
+------------------------------------------------------------------
+FONT / ШРИФТ
+------------------------------------------------------------------
+File: hi-melody-cyrillic.otf
+Original font: "Hi Melody"
+License: SIL Open Font License, Version 1.1 (SIL OFL 1.1)
+License text: see OFL.txt (full text included in this repository)
+  https://openfontlicense.org
+Notes: this file is a modified version of the original font
+  (Cyrillic glyphs added). Distributed under SIL OFL 1.1,
+  as required by the license. It is bundled with the game,
+  not sold by itself.
+Шрифт «Hi Melody», лицензия SIL OFL 1.1. Распространяемый файл —
+  модифицированная версия оригинала (добавлена кириллица) и
+  распространяется на условиях той же лицензии OFL 1.1. Поставляется
+  в составе игры, отдельно не продаётся.
+
+------------------------------------------------------------------
+MUSIC / МУЗЫКА
+------------------------------------------------------------------
+Files: menu1.mp3, music1.mp3, music2.mp3, music3.mp3, music4.mp3,
+       music5.mp3, victory1.mp3, gameover1.mp3
+Generated with AI-assisted tools by the project author.
+Distributed as part of Slapland under the project license
+  (GPL-3.0-or-later).
+Музыка сгенерирована нейросетевыми инструментами автором проекта.
+  Распространяется в составе Slapland по лицензии проекта
+  (GPL-3.0-or-later).
+
+------------------------------------------------------------------
+SOUND EFFECTS / ЗВУКИ
+------------------------------------------------------------------
+Files: slap1.wav, slap2.wav, slap3.wav, combo1.wav, creaky-snow1.wav
+Source: collected from open/free sound libraries.
+Status: TODO — exact source and license to be confirmed
+  (expected CC0 / Public Domain).
+Звуки собраны из открытых бесплатных библиотек.
+  Статус: уточняется — источник и лицензия будут указаны
+  (ожидается CC0 / общественное достояние).
+
+------------------------------------------------------------------
+GRAPHICS / ГРАФИКА
+------------------------------------------------------------------
+Files: slapland.png, slapland.ico, slapland.rc,
+       slapland_screenshot1.png, slapland_screenshot2.png
+Created by the project author (with AI assistance).
+Distributed under GPL-3.0-or-later as part of Slapland.
+Созданы автором проекта (с помощью ИИ). Распространяются в составе
+  Slapland по лицензии GPL-3.0-or-later.
+
+------------------------------------------------------------------
+CODE / КОД
+------------------------------------------------------------------
+All code: Copyright (C) 2026 dyadyabuzyaka, GPL-3.0-or-later.
+See LICENSE for the full license text.
+Весь код: Copyright (C) 2026 dyadyabuzyaka, GPL-3.0-or-later.
+  Полный текст лицензии — в файле LICENSE.

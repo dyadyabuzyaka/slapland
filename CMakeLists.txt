@@ -11,6 +11,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_AUTOMOC ON)
 
+include(GNUInstallDirs)
+
 find_package(Qt6 REQUIRED COMPONENTS Widgets Multimedia)
 
 find_package(PkgConfig REQUIRED)
@@ -40,15 +42,11 @@ target_link_libraries(slapland PRIVATE
     PkgConfig::FFMPEG)
 
 target_compile_definitions(slapland PRIVATE
-    SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+    SLAPLAND_INSTALL_RESOURCE_DIR="${CMAKE_INSTALL_FULL_DATADIR}/slapland")
 
 set(RESOURCE_FILES
-    LICENSE.txt
-    README.txt
     hi-melody-cyrillic.otf
     slapland.png
-    slapland_screenshot1.png
-    slapland_screenshot2.png
     music1.mp3
     music2.mp3
     music3.mp3
@@ -72,18 +70,29 @@ foreach(file IN LISTS RESOURCE_FILES)
     endif()
 endforeach()
 
-install(TARGETS slapland DESTINATION bin)
+install(TARGETS slapland DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 foreach(file IN LISTS RESOURCE_FILES)
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${file}")
-        install(FILES "${file}" DESTINATION bin)
+        install(FILES "${file}" DESTINATION ${CMAKE_INSTALL_DATADIR}/slapland)
     endif()
 endforeach()
 
-install(FILES slapland.desktop DESTINATION share/applications)
+set(DOC_FILES
+    LICENSE
+    README.md
+    CREDITS.txt
+    SIL-OFL-1.1.txt)
+foreach(file IN LISTS DOC_FILES)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${file}")
+        install(FILES "${file}" DESTINATION ${CMAKE_INSTALL_DOCDIR}/slapland)
+    endif()
+endforeach()
 
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/slapland.desktop")
+    install(FILES slapland.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+endif()
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/slapland.png")
     install(FILES slapland.png
-            DESTINATION share/icons/hicolor/256x256/apps
-            RENAME slapland.png)
+            DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/256x256/apps)
 endif()

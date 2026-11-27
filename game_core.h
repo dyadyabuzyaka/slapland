@@ -170,7 +170,7 @@ inline QString langText(const QString &lang, const QString &key)
                                                                          "Заманивайте их под глыбы, чтобы шлепнуть.\n"
                                                                          "Если синий осьминог коснется глыбы или\n"
                                                                          "красные его догонят, вы проиграете.\n"
-                                                                         "Цель игры: набрать %1 шлепков.\n"
+                                                                         "Цель игры: набрать счет %1.\n"
                                                                          "[Esc] Меню [M] Мут [P] Стоп [O] Стоп время"},
                                                                          {"win_message",    "Спасибо, что прошли мою игру!\n"
                                                                          "Пишите свои вопросы и предложения\n"
@@ -653,6 +653,10 @@ inline QString findResourcePath(const QString &fileName)
 {
     const QString appDir = QCoreApplication::applicationDirPath();
     QStringList candidates;
+
+#ifdef SLAPLAND_INSTALL_RESOURCE_DIR
+    candidates << QStringLiteral(SLAPLAND_INSTALL_RESOURCE_DIR) + QStringLiteral("/") + fileName;
+#endif
     candidates << appDir + QStringLiteral("/") + fileName
                << appDir + QStringLiteral("/resources/") + fileName
                << appDir + QStringLiteral("/../resources/") + fileName;
@@ -855,7 +859,7 @@ inline void GameSettings::load()
         language = QStringLiteral("en");
     fullscreen = o.value(QStringLiteral("fullscreen")).toBool(false);
     targetScore = std::clamp(o.value(QStringLiteral("target_score")).toInt(DEFAULT_TARGET_SCORE),
-                             10, 100000);
+                             1, 9999);
 
     if (version < kFormatVersion) {
         DIAG_INFO(QStringLiteral("settings: migrated from version %1 to %2")

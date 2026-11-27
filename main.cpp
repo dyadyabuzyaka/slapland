@@ -20,6 +20,8 @@
 
 #include <QtWidgets>
 #include <QElapsedTimer>
+#include <QLineEdit>
+#include <QIntValidator>
 #include <QStringList>
 #include <QRandomGenerator>
 #include <cmath>
@@ -63,9 +65,6 @@ protected:
     bool eventFilter(QObject *obj, QEvent *ev) override;
 
 private:
-    int m_loadPhase = 0;
-    int m_warmupFrames = 0;
-
     enum class UiState { Loading, MainMenu, Pause, Game, GameOver, Win };
 
     QString tr(const char *key) const { return langText(m_cfg.language, key); }
@@ -92,19 +91,33 @@ private:
     void refreshIceLooks();
     void setGrayUi(bool on);
 
+    void buildLookList();
+    void togglePhotoPause();
+    void toggleMute();
+    void applyAudioVolumes();
+
     void drawMenuScene(QPainter &p);
     void drawScene(QPainter &p);
     void tick();
 
+    QFont cachedFont(double size, QFont::Weight weight = QFont::Weight::Normal) const;
+    QString uiStyleSheet() const;
+
+    GameSettings m_cfg;
+    UiState m_uiState = UiState::Loading;
+    bool m_settingsOpen = false;
+
+    bool m_monitorIs169 = true;
+    int m_curW = DESIGN_W, m_curH = DESIGN_H;
+    std::pair<int, int> m_windowedRes = {DESIGN_W, DESIGN_H};
+    std::vector<std::pair<int, int>> m_availRes;
+    double m_scaleX = 1.0, m_scaleY = 1.0, m_uiScale = 1.0;
+    double m_mouseX = DESIGN_W * 0.5;
+    double m_mouseY = DESIGN_H * 0.8;
+
     bool m_photoPause = false;
-    void togglePhotoPause();
-
     bool m_skyFrozen = false;
-
     bool m_muted = false;
-    void toggleMute();
-    void applyAudioVolumes();
-
     bool m_showTps = false;
     QElapsedTimer m_tpsClock;
     int m_tpsFrames = 0;
@@ -114,17 +127,17 @@ private:
 
     std::vector<LookState> m_loadStates;
     size_t m_loadIdx = 0;
+    int m_loadPhase = 0;
+    int m_warmupFrames = 0;
     QElapsedTimer m_loadDots;
 
-    void buildLookList();
-
-    QFont cachedFont(double size, QFont::Weight weight = QFont::Weight::Normal) const;
-    QString uiStyleSheet() const;
-    QColor m_lastTextKey;
-
+    QString m_fontFamily;
     QFont m_popupBigFont;
     QFont m_popupSmallFont;
     QFont m_tpsFont;
+    QColor m_lastTextKey;
+    double m_lastStyleScale = -1.0;
+    QColor m_lastFieldBorder = QColor(95, 145, 198, 200);
 
     double m_lastNq = -1.0;
     double m_lastWq = -1.0;
@@ -136,22 +149,9 @@ private:
     double m_lastMenuW = -1.0;
     bool m_lastMenuD = false;
 
-    GameSettings m_cfg;
-    UiState m_uiState = UiState::Loading;
-    bool m_settingsOpen = false;
-
-    bool m_monitorIs169 = true;
-
-    int m_curW = DESIGN_W, m_curH = DESIGN_H;
-    std::pair<int, int> m_windowedRes = {DESIGN_W, DESIGN_H};
-    std::vector<std::pair<int, int>> m_availRes;
-
-    double m_scaleX = 1.0, m_scaleY = 1.0, m_uiScale = 1.0;
-
-    double m_mouseX = DESIGN_W * 0.5;
-    double m_mouseY = DESIGN_H * 0.8;
-
-    QString m_fontFamily;
+    double m_lastNight = 0.0;
+    double m_lastWarmth = 0.0;
+    bool m_lastDawn = false;
 
     CharacterManager m_chars;
 
@@ -188,7 +188,6 @@ private:
     QLabel *m_infoTitle = nullptr;
     QLabel *m_infoScore = nullptr;
     QLabel *m_infoCombo = nullptr;
-
     QLabel *m_infoTech = nullptr;
     QLabel *m_infoHowto = nullptr;
     QLabel *m_winMsg = nullptr;
@@ -199,23 +198,19 @@ private:
     QSlider *m_soundSlider = nullptr;
     QLabel *m_musicLabel = nullptr;
     QSlider *m_musicSlider = nullptr;
-
     QLabel *m_speedLabel = nullptr;
     QSlider *m_speedSlider = nullptr;
     QLabel *m_resolutionLabel = nullptr;
     IceComboBox *m_resolutionCombo = nullptr;
     QWidget *m_comboPopup = nullptr;
-
-    double m_lastNight = 0.0;
-    double m_lastWarmth = 0.0;
-    bool m_lastDawn = false;
     QCheckBox *m_fullscreenCheckbox = nullptr;
+    QLabel *m_targetLabel = nullptr;
+    QLineEdit *m_targetEdit = nullptr;
     IceButton *m_resetButton = nullptr;
     IceButton *m_langToggle = nullptr;
     IceButton *m_backButton = nullptr;
 
     std::vector<IceBlockManager::Hit> m_hits;
-
     std::vector<IceFieldBody> m_iceField;
 };
 
@@ -380,6 +375,10 @@ void GameWidget::applyDefaultsToUi()
     m_fullscreenCheckbox->setChecked(m_cfg.fullscreen);
     m_fullscreenCheckbox->blockSignals(false);
 
+    m_targetEdit->blockSignals(true);
+    m_targetEdit->setText(QString::number(m_cfg.targetScore));
+    m_targetEdit->blockSignals(false);
+
     m_langToggle->setText(m_cfg.language == "en" ? QStringLiteral("RU") : QStringLiteral("EN"));
 
     if (m_uiState != UiState::MainMenu) {
@@ -403,7 +402,7 @@ void GameWidget::applyWindowMode()
         setFixedSize(QWIDGETSIZE_MAX, QWIDGETSIZE_MAX);
         QScreen *screen = windowHandle() ? windowHandle()->screen()
                                          : QApplication::primaryScreen();
-        QRect geo = screen ? screen->availableGeometry() : QRect(0, 0, DESIGN_W, DESIGN_H);
+        QRect geo = screen ? screen->geometry() : QRect(0, 0, DESIGN_W, DESIGN_H);
         m_curW = geo.width();
         m_curH = geo.height();
         updateScale();
@@ -424,6 +423,10 @@ void GameWidget::applyWindowMode()
 
 void GameWidget::resizeEvent(QResizeEvent *e)
 {
+    if (m_curW == width() && m_curH == height()) {
+        QWidget::resizeEvent(e);
+        return;
+    }
     m_curW = width();
     m_curH = height();
     updateScale();
@@ -764,6 +767,26 @@ void GameWidget::buildMenuUi()
         toggleFullscreen();
     });
 
+    m_targetLabel = new QLabel(m_settingsPanel);
+
+    m_targetEdit = new QLineEdit(m_settingsPanel);
+    m_targetEdit->setValidator(new QIntValidator(1, 9999, m_targetEdit));
+    m_targetEdit->setMaxLength(4);
+    m_targetEdit->setAlignment(Qt::AlignCenter);
+    m_targetEdit->setText(QString::number(m_cfg.targetScore));
+    connect(m_targetEdit, &QLineEdit::editingFinished, this, [this]() {
+        bool ok = false;
+        int v = m_targetEdit->text().toInt(&ok);
+        if (!ok || v < 1)
+            v = 1;
+        if (v > 9999)
+            v = 9999;
+        m_cfg.targetScore = v;
+        m_targetEdit->setText(QString::number(v));
+        m_infoHowto->setText(tr("howto").arg(m_cfg.targetScore));
+        saveSettings();
+    });
+
     m_resetButton = new IceButton(m_settingsPanel);
     m_resetButton->setSeed(2005);
     m_resetButton->setObjectName("menuButton");
@@ -833,6 +856,10 @@ void GameWidget::refreshIceLooks()
     m_settingsPanel->setIceLook(n, w, d);
 
     const QColor tc = iceui::uiTextColor(n, w, d);
+    const iceui::UiLook look = iceui::uiLook(n, w, d);
+    const QColor fieldBorder(look.layers[0].r, look.layers[0].g,
+                             look.layers[0].b, look.layers[0].a);
+
     for (IceButton *b : {m_startButton, m_resumeButton, m_settingsButton,
                          m_quitButton, m_resetButton, m_langToggle, m_backButton}) {
         b->setIceLook(n, w, d);
@@ -843,9 +870,14 @@ void GameWidget::refreshIceLooks()
 
     const int delta = std::abs(tc.red() - m_lastTextKey.red())
                       + std::abs(tc.green() - m_lastTextKey.green())
-                      + std::abs(tc.blue() - m_lastTextKey.blue());
-    if (delta > 8) {
+                      + std::abs(tc.blue() - m_lastTextKey.blue())
+                      + std::abs(fieldBorder.red() - m_lastFieldBorder.red())
+                      + std::abs(fieldBorder.green() - m_lastFieldBorder.green())
+                      + std::abs(fieldBorder.blue() - m_lastFieldBorder.blue());
+    if (delta > 8 || !qFuzzyCompare(m_lastStyleScale, m_uiScale)) {
         m_lastTextKey = tc;
+        m_lastFieldBorder = fieldBorder;
+        m_lastStyleScale = m_uiScale;
         setStyleSheet(uiStyleSheet());
     }
 }
@@ -871,13 +903,14 @@ void GameWidget::rescaleUi()
     m_winMsg->setFont(cachedFont(std::max(9, int(14 * s))));
 
     m_settingsTitle->setFont(cachedFont(std::max(10, int(26 * s)), QFont::Weight::Bold));
-    for (QLabel *lbl : {m_soundLabel, m_musicLabel, m_speedLabel, m_resolutionLabel})
+    for (QLabel *lbl : {m_soundLabel, m_musicLabel, m_speedLabel, m_resolutionLabel, m_targetLabel})
         lbl->setFont(cachedFont(std::max(8, int(16 * s)), QFont::Weight::Bold));
     for (QSlider *sl : {m_soundSlider, m_musicSlider, m_speedSlider})
         sl->setFont(cachedFont(std::max(8, int(14 * s))));
     m_resolutionCombo->setFont(cachedFont(std::max(8, int(14 * s))));
     m_resolutionCombo->view()->setFont(cachedFont(std::max(8, int(14 * s))));
     m_fullscreenCheckbox->setFont(cachedFont(std::max(8, int(14 * s)), QFont::Weight::Bold));
+    m_targetEdit->setFont(cachedFont(std::max(8, int(14 * s))));
     m_resetButton->setFont(cachedFont(std::max(8, int(14 * s)), QFont::Weight::Bold));
     m_langToggle->setFont(cachedFont(std::max(8, int(14 * s)), QFont::Weight::Bold));
     m_backButton->setFont(cachedFont(std::max(10, int(17 * s)), QFont::Weight::Bold));
@@ -977,9 +1010,25 @@ void GameWidget::layoutMenu()
     placeRow(2, m_speedLabel, m_speedSlider);
     placeRow(3, m_resolutionLabel, m_resolutionCombo);
 
-    int cbW = int(280 * s);
+    const QFontMetrics cfm(m_fullscreenCheckbox->font());
+    const double ss = std::clamp(s, 0.4, 1.5);
+    const int cbSize = std::max(10, int(20 * ss + 0.5));
+    const int cbGap = std::max(4, int(8 * ss + 0.5));
+    int cbW = cbSize + cbGap + cfm.horizontalAdvance(m_fullscreenCheckbox->text()) + int(12 * ss);
     int cbH = std::max(int(20 * s), int(28 * s));
-    m_fullscreenCheckbox->setGeometry(left, y0 + 4 * rowH, cbW, cbH);
+    int cbY = y0 + 4 * rowH;
+    int cbX = left + int(24 * s);
+    m_fullscreenCheckbox->setGeometry(cbX, cbY, cbW, cbH);
+
+    int tLabelW = std::max(int(50 * s),
+                           QFontMetrics(m_targetLabel->font()).horizontalAdvance(m_targetLabel->text()) + int(6 * s));
+    int editW = std::max(int(40 * s),
+                         QFontMetrics(m_targetEdit->font()).horizontalAdvance(QStringLiteral("8888")) + int(16 * s));
+    int editX = spW - left - editW - int(24 * s);
+    int tGap = int(8 * s);
+    m_targetLabel->setGeometry(editX - tGap - tLabelW, cbY + int(5 * s), tLabelW,
+                               fitH(m_targetLabel, int(26 * s)));
+    m_targetEdit->setGeometry(editX, cbY, editW, cbH);
 
     int sideBtnW = int(80 * s), sideBtnH = std::max(int(24 * s), int(48 * s));
     int bottomY = spH - sInsY - sideBtnH - int(8 * s);
@@ -1007,6 +1056,9 @@ void GameWidget::applyMenuState()
     m_menuPanel->setVisible(inMenu && !m_settingsOpen);
     m_infoPanel->setVisible(inMenu && !m_settingsOpen);
     m_settingsPanel->setVisible(inMenu && m_settingsOpen);
+    m_targetEdit->setEnabled(m_uiState == UiState::MainMenu ||
+                             m_uiState == UiState::GameOver ||
+                             m_uiState == UiState::Win);
 
     if (inMenu && !m_settingsOpen) {
         const bool showStart = (m_uiState == UiState::MainMenu ||
@@ -1066,6 +1118,7 @@ void GameWidget::updateUiTexts()
     m_speedLabel->setText(tr("game_speed"));
     m_resolutionLabel->setText(tr("resolution"));
     m_fullscreenCheckbox->setText(tr("fullscreen"));
+    m_targetLabel->setText(tr("score") + QStringLiteral(":"));
     m_langToggle->setText(m_cfg.language == "en" ? QStringLiteral("RU") : QStringLiteral("EN"));
 
     m_infoSpacer->setText(QStringLiteral(" "));
@@ -1080,6 +1133,8 @@ void GameWidget::updateUiTexts()
 
     m_infoHowto->setText(tr("howto").arg(m_cfg.targetScore));
     m_winMsg->setText(tr("win_message"));
+
+    layoutMenu();
 }
 
 QString GameWidget::uiStyleSheet() const
@@ -1106,6 +1161,10 @@ QString GameWidget::uiStyleSheet() const
     const int cbSize = std::max(10, int(20 * s + 0.5));
     const int cbGap = std::max(4, int(8 * s + 0.5));
     const int itemH = std::max(20, int(26 * s + 0.5));
+    const int editPad = std::max(4, int(6 * s + 0.5));
+    const QString fieldCol = m_lastFieldBorder.isValid()
+                                 ? m_lastFieldBorder.name()
+                                 : tcol;
 
     const auto N = [](int v) { return QString::number(v); };
 
@@ -1139,6 +1198,13 @@ QString GameWidget::uiStyleSheet() const
                "QComboBox QAbstractItemView::item {"
                "  min-height: %10px; }"
 
+               "QLineEdit { background: transparent; border: %7px solid %13;"
+               "  color: %13; selection-background-color: rgba(90, 140, 200, 110);"
+               "  selection-color: %13; border-radius: 0px;"
+               "  padding-left: %14px; padding-right: %14px; }"
+               "QLineEdit:disabled { color: rgba(120, 150, 180, 255);"
+               "  background: transparent; }"
+
                "QCheckBox { color: %1; background: transparent; }"
                "QCheckBox::indicator { width: %11px; height: %11px; margin-right: %12px;"
                "  border: %7px solid %4; border-radius: 0px;"
@@ -1148,13 +1214,13 @@ QString GameWidget::uiStyleSheet() const
         .arg(tcol).arg(soft).arg(soft2)
         .arg(frame).arg(N(grooveH)).arg(fill).arg(N(b2))
         .arg(N(handleS)).arg(N(handleM))
-        .arg(N(itemH)).arg(N(cbSize)).arg(N(cbGap));
+        .arg(N(itemH)).arg(N(cbSize)).arg(N(cbGap))
+        .arg(fieldCol).arg(N(editPad));
 }
 
 void GameWidget::applyUiStyle()
 {
     refreshIceLooks();
-    setStyleSheet(uiStyleSheet());
 }
 
 void GameWidget::togglePhotoPause()
@@ -1497,8 +1563,8 @@ void GameWidget::tick()
         m_endClockValid = true;
         applyMenuState();
         saveSettings();
-        QTimer::singleShot(500, this, [this]() {
-            if (m_audio)
+        QTimer::singleShot(100, this, [this]() {
+            if (m_audio && m_uiState == UiState::Win)
                 m_audio->playOneShotTrack(QStringLiteral("victory1.mp3"));
         });
         return;

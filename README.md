@@ -1,7 +1,7 @@
 # Slapland
 
 ![Language](https://img.shields.io/badge/language-C%2B%2B-blue)
-![Framework](https://img.shields.io/badge/Qt-6.x-41CD52?logo=qt&logoColor=white)
+![Framework](https://img.shields.io/badge/Qt%206.x-41CD52)
 ![License](https://img.shields.io/badge/license-GPL--3.0-green)
 ![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20Windows-lightgrey)
 

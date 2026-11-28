@@ -1,23 +1,3 @@
-// Slapland (Шлепляндия) — octopus slapping arcade
-// Copyright (C) 2026 dyadyabuzyaka
-//
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-
-
-
-
-
 #pragma once
 
 #include <QAbstractItemView>
@@ -34,6 +14,7 @@
 #include <QPointF>
 #include <QPolygonF>
 #include <QPushButton>
+#include <QRandomGenerator>
 #include <QResizeEvent>
 #include <QWidget>
 
@@ -89,7 +70,6 @@ inline QColor withAlpha(const QColor &c, int alpha)
 struct UiLayer { int r, g, b, a; };
 
 struct UiLook {
-    QColor glow;
     UiLayer layers[3];
     QColor spark;
     QColor highlight;
@@ -100,7 +80,6 @@ struct UiLook {
 inline const UiLook &dayLook()
 {
     static const UiLook look = {
-        QColor(120, 170, 220),
         { { 95, 145, 198, 200}, {150, 195, 232, 235}, {210, 235, 252, 250} },
         QColor(255, 255, 255),
         QColor(255, 255, 255), 110,
@@ -112,7 +91,6 @@ inline const UiLook &dayLook()
 inline const UiLook &nightLook()
 {
     static const UiLook look = {
-        QColor( 70, 100, 160),
         { { 40,  62, 112, 185}, { 78, 110, 160, 230}, {135, 168, 212, 248} },
         QColor(180, 205, 255),
         QColor(190, 210, 255),  90,
@@ -124,7 +102,6 @@ inline const UiLook &nightLook()
 inline const UiLook &sunsetLook()
 {
     static const UiLook look = {
-        QColor(255, 150,  90),
         { {255, 155, 102, 190}, {255, 200, 148, 230}, {255, 240, 215, 250} },
         QColor(255, 240, 215),
         QColor(255, 235, 205), 115,
@@ -136,7 +113,6 @@ inline const UiLook &sunsetLook()
 inline const UiLook &dawnLook()
 {
     static const UiLook look = {
-        QColor(250, 140, 170),
         { {222, 128, 173, 190}, {249, 183, 202, 230}, {255, 232, 235, 250} },
         QColor(255, 245, 250),
         QColor(255, 225, 235), 115,
@@ -148,7 +124,6 @@ inline const UiLook &dawnLook()
 inline UiLook mixLook(const UiLook &a, const UiLook &b, qreal t)
 {
     UiLook result;
-    result.glow = mixC(a.glow, b.glow, t);
     for (int i = 0; i < 3; ++i) {
         result.layers[i].r = int(a.layers[i].r + (b.layers[i].r - a.layers[i].r) * t);
         result.layers[i].g = int(a.layers[i].g + (b.layers[i].g - a.layers[i].g) * t);
@@ -415,6 +390,10 @@ inline void recordSparkStreaks(std::vector<SparkShape> &out, Rng &rng,
 class IceSprite
 {
 public:
+    IceSprite()
+        : m_nonce(int(QRandomGenerator::global()->generate()))
+    {}
+
     void setGeometry(const QSize &sz, int seed, qreal rad, qreal jitterAmp, qreal sparkDensity)
     {
         if (sz.isEmpty()) {
@@ -466,7 +445,7 @@ private:
         const QRectF rc(1.0, 1.0, m_size.width() - 2.0, m_size.height() - 2.0);
         const QPointF center = rc.center();
         const qreal size = qMin(rc.width(), rc.height());
-        Rng rng(m_seed);
+        Rng rng(m_seed ^ m_nonce);
 
         const QPolygonF base = roundedRectOutline(rc, m_rad, 2, 6);
         const QPolygonF floe = floeOutline(base, rng, m_amp, size);
@@ -506,14 +485,6 @@ private:
         const QRectF rc(1.0, 1.0, m_size.width() - 2.0, m_size.height() - 2.0);
         const QPointF center = rc.center();
         const qreal size = qMin(rc.width(), rc.height());
-
-        const qreal glowR = size * 0.75;
-        QRadialGradient glow(center, glowR);
-        glow.setColorAt(0.0, withAlpha(look.glow, 70));
-        glow.setColorAt(0.6, withAlpha(look.glow, 35));
-        glow.setColorAt(1.0, withAlpha(look.glow, 0));
-        p.setBrush(glow);
-        p.drawEllipse(center, glowR, glowR);
 
         for (int i = 0; i < 3; ++i) {
             p.setBrush(QColor(look.layers[i].r, look.layers[i].g,
@@ -567,6 +538,7 @@ private:
     QPixmap m_sprite;
     QSize m_size;
     int m_seed = 0;
+    int m_nonce = 0;
     qreal m_rad = 0.0;
     qreal m_amp = 0.0;
     qreal m_density = 0.0;
@@ -623,7 +595,8 @@ class IcePanel : public QWidget
 {
 public:
     explicit IcePanel(QWidget *parent = nullptr)
-        : QWidget(parent)
+        : QWidget(parent),
+        m_seed(int(QRandomGenerator::global()->bounded(1, 100000001)))
     {
         setAttribute(Qt::WA_NoSystemBackground);
     }
@@ -672,7 +645,7 @@ private:
     }
 
     iceui::IceSprite m_ice;
-    int m_seed = 1001;
+    int m_seed;
 };
 
 class IceButton : public QPushButton

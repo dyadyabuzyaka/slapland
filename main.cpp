@@ -682,6 +682,10 @@ void GameWidget::buildMenuUi()
     m_infoTech->setObjectName("infoTech");
     m_infoTech->setAlignment(Qt::AlignHCenter | Qt::AlignVCenter);
 
+    m_infoTech->setTextFormat(Qt::RichText);
+    m_infoTech->setTextInteractionFlags(Qt::TextBrowserInteraction);
+    m_infoTech->setOpenExternalLinks(true);
+
     m_infoHowto = new QLabel(m_infoPanel);
     m_infoHowto->setObjectName("infoHowto");
     m_infoHowto->setAlignment(Qt::AlignHCenter | Qt::AlignTop);
@@ -974,6 +978,7 @@ void GameWidget::layoutMenu()
     const int techH = 2 * tfm.lineSpacing() + int(8 * s);
     const int techTop = innerBottom - techH - int(6 * s);
     m_infoTech->setGeometry(iIns, techTop, infoW - 2 * iIns, techH);
+    m_infoTech->raise();
 
     const QFontMetrics hfm(m_infoHowto->font());
     const int howtoTop = iIns + int(80 * s);
@@ -1022,8 +1027,8 @@ void GameWidget::layoutMenu()
 
     int tLabelW = std::max(int(50 * s),
                            QFontMetrics(m_targetLabel->font()).horizontalAdvance(m_targetLabel->text()) + int(6 * s));
-    int editW = std::max(int(40 * s),
-                         QFontMetrics(m_targetEdit->font()).horizontalAdvance(QStringLiteral("8888")) + int(16 * s));
+    int editW = std::max(int(64 * s),
+                         QFontMetrics(m_targetEdit->font()).horizontalAdvance(QStringLiteral("8888")) + int(44 * s));
     int editX = spW - left - editW - int(24 * s);
     int tGap = int(8 * s);
     m_targetLabel->setGeometry(editX - tGap - tLabelW, cbY + int(5 * s), tLabelW,
@@ -1128,7 +1133,11 @@ void GameWidget::updateUiTexts()
 
     m_infoTech->setText(
         tr("sponsor") +
-        QStringLiteral(" Qt %1 C++").arg(QT_VERSION_STR) + QStringLiteral("\n") +
+        QStringLiteral(" Qt %1 C++").arg(QT_VERSION_STR) +
+        QStringLiteral("  <a href=\"https://github.com/dyadyabuzyaka/slapland\""
+                       " style=\"text-decoration: none;\">")
+        + tr("GitHub") + QStringLiteral("</a>") +
+        QStringLiteral("<br>") +
         QStringLiteral("© 2026 ") + AUTHOR_NICK +
         QStringLiteral("  ") + GAME_VERSION +
         QStringLiteral("  ") + tr("license_word") + QStringLiteral(" GNU GPL v3"));

@@ -92,14 +92,14 @@ private:
         double facingY = 0.0;
         double eyeX = 0.0;
         double eyeY = 0.0;
-        int seed = 0;
         double reachAmt = 0.0;
         double reachPhase = 0.0;
-        bool knocked = false;
         double knockVx = 0.0;
         double knockVy = 0.0;
         double knockSpin = 0.0;
         double rotation = 0.0;
+        int seed = 0;
+        bool knocked = false;
     };
 
     struct Leg {
@@ -113,6 +113,14 @@ private:
     };
 
     void spawn();
+
+    static double frand(double lo, double hi);
+    static double clampd(double v, double lo, double hi);
+    static double smoother(double t);
+    static QColor blend(const QColor &a, const QColor &b, double t);
+    static QColor shade(const QColor &base, double darkness, double warmth);
+    static const QPainterPath &bodyDomePath();
+    static const QPainterPath &eyeClipPath();
 
     void updateMotion(double dtFactor, double mouseX, double mouseY);
     void updatePlayerEyes(double dtFactor, double mouseX, double mouseY);
@@ -139,28 +147,17 @@ private:
 
     QColor shaded(const QColor &base) const;
 
-    int m_w = 0;
-    int m_h = 0;
-    int m_maxCount = 40;
-    std::vector<Octopus> m_octopi;
     double m_spawnTimer = 0.0;
-    unsigned m_totalSpawns = 0;
-
     double m_darkness = 0.0;
     double m_warmth = 0.0;
-
     double m_x = 640.0;
     double m_y = 600.0;
     double m_startX = 640.0;
     double m_startY = 600.0;
     double m_speed = 4.0;
     double m_stopRadius = 45.0;
-    bool m_dead = false;
-
-    bool m_isMoving = false;
     double m_moveBlend = 0.0;
     double m_runPhase = 0.0;
-    bool m_hopActive = false;
     double m_hopT = 0.0;
     double m_squashT = 999.0;
     double m_breathPhase = 0.0;
@@ -168,24 +165,17 @@ private:
     double m_leanY = 0.0;
     double m_eyeX = 0.0;
     double m_eyeY = 0.0;
-
-    EnterState m_enterState = EnterWait;
     double m_enterTimer = 0.0;
     double m_fallY = 0.0;
     double m_fallVy = 0.0;
     double m_eyesOpen = 0.0;
     double m_lookDir = 0.0;
-    bool m_landedEvent = false;
-
     double m_lastDtFactor = -1.0;
     double m_jellyDampFactor = 1.0;
     double m_knockDragFactor = 1.0;
-
     double m_vx = 0.0;
     double m_vy = 0.0;
     double m_liftV = 0.0;
-
-    mutable std::vector<DrawEntry> m_drawEntries;
 
     QColor m_playerMain;
     QColor m_playerTip;
@@ -198,149 +188,162 @@ private:
     QColor m_octoDark;
     QColor m_octoBlush;
     QColor m_eyeWhite;
+
+    int m_w = 0;
+    int m_h = 0;
+    int m_maxCount = 40;
+    unsigned m_totalSpawns = 0;
     int m_shadowAlpha = 80;
+
+    EnterState m_enterState = EnterWait;
+
+    bool m_dead = false;
+    bool m_isMoving = false;
+    bool m_hopActive = false;
+    bool m_landedEvent = false;
+
+    std::vector<Octopus> m_octopi;
+    mutable std::vector<DrawEntry> m_drawEntries;
+
+    static constexpr double TWO_PI = 6.283185307179586;
+
+    static constexpr double SPRITE_SIZE = 68.0;
+
+    static constexpr double OCTO_SPEED = 2.0;
+    static constexpr double OCTO_SPAWN_RATE = 3.0;
+    static constexpr double OCTO_REPULSION_RADIUS = 56.0;
+    static constexpr double OCTO_REPULSION_FORCE_MULT = 1.2;
+    static constexpr double OCTO_JUMP_RANGE = 3.0;
+    static constexpr double OCTO_JUMP_SPEED = 0.1;
+
+    static constexpr double REACH_MAX_DIST = 190.0;
+    static constexpr double REACH_FULL_DIST = 80.0;
+    static constexpr double REACH_LEN = 26.0;
+    static constexpr double REACH_RATE = 0.10;
+    static constexpr double REACH_PHASE_SPEED = 0.09;
+
+    static constexpr double SPAWN_EDGE_BAND = 40.0;
+    static constexpr double SPAWN_BEYOND = 80.0;
+    static constexpr double SPAWN_MIN_DIST = 80.0;
+    static constexpr int SPAWN_ATTEMPTS = 10;
+
+    static constexpr double OCTO_KNOCK_VX_MIN = 5.0;
+    static constexpr double OCTO_KNOCK_VX_MAX = 11.0;
+    static constexpr double OCTO_KNOCK_VY_MIN = -9.5;
+    static constexpr double OCTO_KNOCK_VY_MAX = -6.5;
+    static constexpr double OCTO_KNOCK_GRAVITY = 0.30;
+    static constexpr double OCTO_KNOCK_SPIN_MIN = 4.0;
+    static constexpr double OCTO_KNOCK_SPIN_MAX = 8.5;
+    static constexpr double OCTO_KNOCK_DRAG = 0.995;
+
+    static constexpr double ENTER_WAIT_FRAMES = 60.0;
+    static constexpr double ENTER_FALL_GRAVITY = 0.85;
+    static constexpr double ENTER_FALL_MAX_SPEED = 34.0;
+    static constexpr double ENTER_EYES_FRAMES = 12.0;
+    static constexpr double ENTER_LOOK_FRAMES = 90.0;
+    static constexpr double ENTER_LOOK_LEAN = 0.6;
+
+    static constexpr double JELLY_IDLE_AMP = 0.04;
+    static constexpr double JELLY_IDLE_FREQ = 0.15;
+    static constexpr double JELLY_HIT_AMP = 0.42;
+    static constexpr double JELLY_HIT_FREQ = 0.55;
+    static constexpr double JELLY_DAMP = 0.965;
+    static constexpr double JELLY_SPAWN_AMP = 0.12;
+    static constexpr double JELLY_BUMP_AMP = 0.07;
+    static constexpr double JELLY_MAX_AMP = 0.35;
+
+    static constexpr double SHADOW_Y_OFF = 32.0;
+    static constexpr double SHADOW_RX = 24.0;
+    static constexpr double SHADOW_RY = 9.6;
+    static constexpr double MOVE_MARGIN = 30.0;
+    static constexpr double BODY_ANCHOR_Y = 12.0;
+
+    static constexpr double FACING_RATE = 0.10;
+    static constexpr double LEAN_MAX_DEG = 6.0;
+    static constexpr double LEAN_VERT_DEG = 9.0;
+    static constexpr double BLEND_RATE = 0.04;
+
+    static constexpr double RUN_SPEED = 0.10;
+    static constexpr double RUN_BOB = 2.5;
+
+    static constexpr double HOP_DURATION = 34.0;
+    static constexpr double HOP_HEIGHT = 26.0;
+
+    static constexpr double WOBBLE_AMP = 0.08;
+    static constexpr double WOBBLE_FREQ = 0.22;
+    static constexpr double WOBBLE_DAMP = 0.09;
+    static constexpr double WOBBLE_ONSET = 8.0;
+    static constexpr double WOBBLE_LIFETIME = 60.0;
+
+    static constexpr double TAKEOFF_STRETCH = 0.07;
+    static constexpr double BREATH_AMP = 0.02;
+    static constexpr double BREATH_FREQ = 0.15;
+
+    static constexpr double TENTACLE_BASE_SPAN = 44.0;
+    static constexpr double TENTACLE_TIP_Y = 25.0;
+    static constexpr double TENTACLE_SWAY = 5.5;
+    static constexpr double TENTACLE_WAVE_Y = 3.5;
+    static constexpr double TENTACLE_SHIFT = 2.5;
+
+    static constexpr double PUSH_SPREAD = 12.0;
+    static constexpr double PUSH_DOWN = 10.0;
+
+    static constexpr double TRAIL_LIFT = 9.0;
+
+    static constexpr double PUPIL_SHIFT_X = 2.6;
+    static constexpr double PUPIL_SHIFT_Y = 2.2;
+    static constexpr double PUPIL_BASE_Y = 0.6;
+    static constexpr double EYE_TRACK_RATE = 0.15;
+    static constexpr double PLAYER_FACE_SHIFT_Y = 4.0;
+    static constexpr double OCTO_FACE_SHIFT_Y = 3.0;
+    static constexpr double PLAYER_SKIN_SHIFT_Y = 2.5;
+    static constexpr double OCTO_SKIN_SHIFT_Y = 2.0;
+    static constexpr double BLUSH_SHIFT = 2.0;
+    static constexpr double SMILE_SHIFT = 2.5;
+
+    static constexpr double EYE_DX = 8.5;
+    static constexpr double EYE_RX = 5.8;
+    static constexpr double EYE_RY = 6.7;
+
+    static constexpr double NIGHT_DIM_R = 0.42;
+    static constexpr double NIGHT_DIM_G = 0.40;
+    static constexpr double NIGHT_DIM_B = 0.62;
+    static constexpr double NIGHT_MIX_MAX = 0.72;
+    static constexpr double WARM_MIX_MAX = 0.35;
+
+    static inline const QColor PLAYER_BODY_MAIN{64, 132, 240};
+    static inline const QColor PLAYER_BODY_LIGHT{152, 200, 255};
+    static inline const QColor PLAYER_BODY_DARK{26, 58, 148};
+    static inline const QColor PLAYER_SKIN_SOFT{168, 214, 252};
+    static inline const QColor PLAYER_BLUSH{255, 190, 200, 140};
+
+    static inline const QColor OCTO_BODY_MAIN{255, 97, 94};
+    static inline const QColor OCTO_BODY_LIGHT{255, 168, 168};
+    static inline const QColor OCTO_BODY_DARK{165, 41, 20};
+
+    static inline const QColor OCTO_SKIN_SOFT{252, 212, 176};
+    static inline const QColor OCTO_BLUSH{252, 178, 168, 150};
+
+    static inline const QColor EYE_DARK{44, 43, 45};
 };
 
-namespace {
-
-constexpr double TWO_PI = 6.283185307179586;
-
-constexpr double SPRITE_SIZE = 68.0;
-
-constexpr double OCTO_SPEED = 2.0;
-constexpr double OCTO_SPAWN_RATE = 3.0;
-constexpr double OCTO_REPULSION_RADIUS = 56.0;
-constexpr double OCTO_REPULSION_FORCE_MULT = 1.2;
-constexpr double OCTO_JUMP_RANGE = 3.0;
-constexpr double OCTO_JUMP_SPEED = 0.1;
-
-constexpr double REACH_MAX_DIST = 190.0;
-constexpr double REACH_FULL_DIST = 80.0;
-constexpr double REACH_LEN = 26.0;
-constexpr double REACH_RATE = 0.10;
-constexpr double REACH_PHASE_SPEED = 0.09;
-
-constexpr double SPAWN_EDGE_BAND = 40.0;
-constexpr double SPAWN_BEYOND = 80.0;
-constexpr double SPAWN_MIN_DIST = 80.0;
-constexpr int SPAWN_ATTEMPTS = 10;
-
-constexpr double OCTO_KNOCK_VX_MIN = 5.0;
-constexpr double OCTO_KNOCK_VX_MAX = 11.0;
-constexpr double OCTO_KNOCK_VY_MIN = -9.5;
-constexpr double OCTO_KNOCK_VY_MAX = -6.5;
-constexpr double OCTO_KNOCK_GRAVITY = 0.30;
-constexpr double OCTO_KNOCK_SPIN_MIN = 4.0;
-constexpr double OCTO_KNOCK_SPIN_MAX = 8.5;
-constexpr double OCTO_KNOCK_DRAG = 0.995;
-
-constexpr double ENTER_WAIT_FRAMES = 60.0;
-constexpr double ENTER_FALL_GRAVITY = 0.85;
-constexpr double ENTER_FALL_MAX_SPEED = 34.0;
-constexpr double ENTER_EYES_FRAMES = 12.0;
-constexpr double ENTER_LOOK_FRAMES = 90.0;
-constexpr double ENTER_LOOK_LEAN = 0.6;
-
-constexpr double JELLY_IDLE_AMP = 0.04;
-constexpr double JELLY_IDLE_FREQ = 0.15;
-constexpr double JELLY_HIT_AMP = 0.42;
-constexpr double JELLY_HIT_FREQ = 0.55;
-constexpr double JELLY_DAMP = 0.965;
-constexpr double JELLY_SPAWN_AMP = 0.12;
-constexpr double JELLY_BUMP_AMP = 0.07;
-constexpr double JELLY_MAX_AMP = 0.35;
-
-constexpr double SHADOW_Y_OFF = 32.0;
-constexpr double SHADOW_RX = 24.0;
-constexpr double SHADOW_RY = 9.6;
-constexpr double MOVE_MARGIN = 30.0;
-constexpr double BODY_ANCHOR_Y = 12.0;
-
-constexpr double FACING_RATE = 0.10;
-constexpr double LEAN_MAX_DEG = 6.0;
-constexpr double LEAN_VERT_DEG = 9.0;
-constexpr double BLEND_RATE = 0.04;
-
-constexpr double RUN_SPEED = 0.10;
-constexpr double RUN_BOB = 2.5;
-
-constexpr double HOP_DURATION = 34.0;
-constexpr double HOP_HEIGHT = 26.0;
-
-constexpr double WOBBLE_AMP = 0.08;
-constexpr double WOBBLE_FREQ = 0.22;
-constexpr double WOBBLE_DAMP = 0.09;
-constexpr double WOBBLE_ONSET = 8.0;
-constexpr double WOBBLE_LIFETIME = 60.0;
-
-constexpr double TAKEOFF_STRETCH = 0.07;
-constexpr double BREATH_AMP = 0.02;
-constexpr double BREATH_FREQ = 0.15;
-
-constexpr double TENTACLE_BASE_SPAN = 44.0;
-constexpr double TENTACLE_TIP_Y = 25.0;
-constexpr double TENTACLE_SWAY = 5.5;
-constexpr double TENTACLE_WAVE_Y = 3.5;
-constexpr double TENTACLE_SHIFT = 2.5;
-
-constexpr double PUSH_SPREAD = 12.0;
-constexpr double PUSH_DOWN = 10.0;
-
-constexpr double TRAIL_LIFT = 9.0;
-
-constexpr double PUPIL_SHIFT_X = 2.6;
-constexpr double PUPIL_SHIFT_Y = 2.2;
-constexpr double PUPIL_BASE_Y = 0.6;
-constexpr double EYE_TRACK_RATE = 0.15;
-constexpr double PLAYER_FACE_SHIFT_Y = 4.0;
-constexpr double OCTO_FACE_SHIFT_Y = 3.0;
-constexpr double PLAYER_SKIN_SHIFT_Y = 2.5;
-constexpr double OCTO_SKIN_SHIFT_Y = 2.0;
-constexpr double BLUSH_SHIFT = 2.0;
-constexpr double SMILE_SHIFT = 2.5;
-
-constexpr double EYE_DX = 8.5;
-constexpr double EYE_RX = 5.8;
-constexpr double EYE_RY = 6.7;
-
-constexpr double NIGHT_DIM_R = 0.42;
-constexpr double NIGHT_DIM_G = 0.40;
-constexpr double NIGHT_DIM_B = 0.62;
-constexpr double NIGHT_MIX_MAX = 0.72;
-constexpr double WARM_MIX_MAX = 0.35;
-
-const QColor PLAYER_BODY_MAIN(64, 132, 240);
-const QColor PLAYER_BODY_LIGHT(152, 200, 255);
-const QColor PLAYER_BODY_DARK(26, 58, 148);
-const QColor PLAYER_SKIN_SOFT(168, 214, 252);
-const QColor PLAYER_BLUSH(255, 190, 200, 140);
-
-const QColor OCTO_BODY_MAIN(255, 97, 94);
-const QColor OCTO_BODY_LIGHT(255, 168, 168);
-const QColor OCTO_BODY_DARK(165, 41, 20);
-
-const QColor OCTO_SKIN_SOFT(252, 212, 176);
-const QColor OCTO_BLUSH(252, 178, 168, 150);
-
-const QColor EYE_DARK(44, 43, 45);
-
-double frand(double lo, double hi)
+double CharacterManager::frand(double lo, double hi)
 {
     return lo + (hi - lo) * QRandomGenerator::global()->generateDouble();
 }
 
-double clampd(double v, double lo, double hi)
+double CharacterManager::clampd(double v, double lo, double hi)
 {
     return v < lo ? lo : (v > hi ? hi : v);
 }
 
-double smoother(double t)
+double CharacterManager::smoother(double t)
 {
     t = clampd(t, 0.0, 1.0);
     return t * t * t * (t * (t * 6.0 - 15.0) + 10.0);
 }
 
-QColor blend(const QColor &a, const QColor &b, double t)
+QColor CharacterManager::blend(const QColor &a, const QColor &b, double t)
 {
     t = clampd(t, 0.0, 1.0);
     return QColor(int(a.red() + (b.red() - a.red()) * t),
@@ -349,7 +352,7 @@ QColor blend(const QColor &a, const QColor &b, double t)
                   int(a.alpha() + (b.alpha() - a.alpha()) * t));
 }
 
-QColor shade(const QColor &base, double darkness, double warmth)
+QColor CharacterManager::shade(const QColor &base, double darkness, double warmth)
 {
     const QColor night(int(base.red() * NIGHT_DIM_R),
                        int(base.green() * NIGHT_DIM_G),
@@ -361,7 +364,7 @@ QColor shade(const QColor &base, double darkness, double warmth)
     return blend(c, warm, warmth * WARM_MIX_MAX);
 }
 
-const QPainterPath &bodyDomePath()
+const QPainterPath &CharacterManager::bodyDomePath()
 {
     static const QPainterPath dome = [] {
         QPainterPath path;
@@ -374,7 +377,7 @@ const QPainterPath &bodyDomePath()
     return dome;
 }
 
-const QPainterPath &eyeClipPath()
+const QPainterPath &CharacterManager::eyeClipPath()
 {
     static const QPainterPath path = [] {
         QPainterPath clip;
@@ -383,8 +386,6 @@ const QPainterPath &eyeClipPath()
         return clip;
     }();
     return path;
-}
-
 }
 
 CharacterManager::CharacterManager(int w, int h)

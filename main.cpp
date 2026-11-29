@@ -379,7 +379,7 @@ void GameWidget::applyDefaultsToUi()
     m_targetEdit->setText(QString::number(m_cfg.targetScore));
     m_targetEdit->blockSignals(false);
 
-    m_langToggle->setText(m_cfg.language == "en" ? QStringLiteral("RU") : QStringLiteral("EN"));
+    m_langToggle->setText(m_cfg.language == "en" ? QStringLiteral("EN") : QStringLiteral("RU"));
 
     if (m_uiState != UiState::MainMenu) {
         m_infoScore->setText(tr("score") + QStringLiteral(": %1 / %2")
@@ -1126,7 +1126,7 @@ void GameWidget::updateUiTexts()
     m_resolutionLabel->setText(tr("resolution"));
     m_fullscreenCheckbox->setText(tr("fullscreen"));
     m_targetLabel->setText(tr("score") + QStringLiteral(":"));
-    m_langToggle->setText(m_cfg.language == "en" ? QStringLiteral("RU") : QStringLiteral("EN"));
+    m_langToggle->setText(m_cfg.language == "en" ? QStringLiteral("EN") : QStringLiteral("RU"));
 
     m_infoSpacer->setText(QStringLiteral(" "));
     m_infoTitle->setText(tr("info_title"));

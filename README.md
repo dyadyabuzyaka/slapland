@@ -42,7 +42,7 @@ The author went down the hard (some would say dubious) route: the entire game is
 rendered in **software**, entirely on the CPU. No OpenGL, no GPU, nothing — the
 processor paints every pixel by hand. The practical consequence: performance is
 modest. On a weak CPU don't even try fullscreen — just run the game in a small
-window at **1024×768** and it will behave much better. On modern hardware it
+window at **1280×720** and it will behave much better. On modern hardware it
 runs fine either way.
 
 ### Controls
@@ -104,7 +104,7 @@ The bundled font **hi-melody-cyrillic.otf** is distributed under the
 
 ### Об игре
 
-**Шлепляндия** — небольшая аркадная игра на C++ с использованием **Qt 6** и **FFmpeg**.
+**Шлепляндия** — аркадная игра на C++ с использованием **Qt 6** и **FFmpeg**.
 Синий осьминог следует за курсором, а красные осьминоги преследуют его.
 Заманивайте их под ледяные глыбы, чтобы шлепнуть, — но не дайте шлепнуть себя!
 
@@ -118,7 +118,7 @@ The bundled font **hi-melody-cyrillic.otf** is distributed under the
 
 ### Особенности
 
-- Самодостаточная сборка CMake без экзотических зависимостей
+- Самодостаточная сбо   рка CMake без экзотических зависимостей
 - Два языка интерфейса: русский и английский
 - Цикл дня/ночи и сезоны с динамической перекраской спрайтов
 - Музыка создана нейросетью, звуковые эффекты — из открытых источников
@@ -130,7 +130,7 @@ The bundled font **hi-melody-cyrillic.otf** is distributed under the
 на процессоре. Ни OpenGL, ни видеокарты — процессор честно выводит каждый пиксель
 собственными силами. Практическое следствие: производительность скромная. На слабом
 процессоре в полноэкранном режиме лучше даже не пытаться запускать — сразу
-запускайте игру в маленьком окошке **1024×768**, так она чувствует себя заметно
+запускайте игру в маленьком окошке **1280×720**, так она чувствует себя заметно
 бодрее. На современном железе всё работает нормально в любом режиме.
 
 ### Управление
@@ -138,9 +138,9 @@ The bundled font **hi-melody-cyrillic.otf** is distributed under the
 | Клавиша | Действие |
 |---|---|
 | Мышь | Движение синего осьминога |
-| `Esc` | Меню / назад |
-| `M` | Мут |
-| `P` | Стоп |
+| `Esc` | Меню |
+| `M` | Вкл/Выкл звука в игре |
+| `P` | Пауза (Фоторежим) |
 | `O` | Стоп времени |
 | `T` | Счётчик TPS |
 | `F11` | Полноэкранный режим |

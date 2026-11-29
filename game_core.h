@@ -131,7 +131,7 @@ inline QString langText(const QString &lang, const QString &key)
                                                                       "If the blue octopus touches a block or\n"
                                                                       "the red ones catch it, you lose.\n"
                                                                       "Goal: score %1 slaps.\n"
-                                                                      "[Esc] Menu [M] Mute [P] Stop [O] Freeze Time"},
+                                                                      "[Esc] Menu [M] Mute [P] Pause [O] Time"},
                                                                       {"win_message",    "Thanks for playing my game!\n"
                                                                       "Send your questions and suggestions to\n"
                                                                       "dyadyabuzyaka@yandex.ru\n"},
@@ -171,7 +171,7 @@ inline QString langText(const QString &lang, const QString &key)
                                                                          "Если синий осьминог коснется глыбы или\n"
                                                                          "красные его догонят, вы проиграете.\n"
                                                                          "Цель игры: набрать счет %1.\n"
-                                                                         "[Esc] Меню [M] Мут [P] Стоп [O] Стоп время"},
+                                                                         "[Esc] Меню [M] Звук [P] Стоп [O] Время"},
                                                                          {"win_message",    "Спасибо, что прошли мою игру!\n"
                                                                          "Пишите свои вопросы и предложения\n"
                                                                          "dyadyabuzyaka@yandex.ru\n"},

@@ -902,22 +902,22 @@ void GameWidget::rescaleUi()
     m_infoScore->setFont(cachedFont(std::max(10, int(18 * s)), QFont::Weight::Bold));
     m_infoCombo->setFont(cachedFont(std::max(10, int(18 * s)), QFont::Weight::Bold));
 
-    m_infoTech->setFont(cachedFont(std::max(9, int(12 * s))));
+    m_infoTech->setFont(cachedFont(std::max(9, int(13 * s))));
     m_infoHowto->setFont(cachedFont(std::max(8, int(14 * s))));
-    m_winMsg->setFont(cachedFont(std::max(9, int(14 * s))));
+    m_winMsg->setFont(cachedFont(std::max(9, int(15 * s))));
 
     m_settingsTitle->setFont(cachedFont(std::max(10, int(26 * s)), QFont::Weight::Bold));
     for (QLabel *lbl : {m_soundLabel, m_musicLabel, m_speedLabel, m_resolutionLabel, m_targetLabel})
-        lbl->setFont(cachedFont(std::max(8, int(16 * s)), QFont::Weight::Bold));
+        lbl->setFont(cachedFont(std::max(8, int(18 * s)), QFont::Weight::Bold));
     for (QSlider *sl : {m_soundSlider, m_musicSlider, m_speedSlider})
-        sl->setFont(cachedFont(std::max(8, int(14 * s))));
-    m_resolutionCombo->setFont(cachedFont(std::max(8, int(14 * s))));
-    m_resolutionCombo->view()->setFont(cachedFont(std::max(8, int(14 * s))));
-    m_fullscreenCheckbox->setFont(cachedFont(std::max(8, int(14 * s)), QFont::Weight::Bold));
-    m_targetEdit->setFont(cachedFont(std::max(8, int(14 * s))));
-    m_resetButton->setFont(cachedFont(std::max(8, int(14 * s)), QFont::Weight::Bold));
-    m_langToggle->setFont(cachedFont(std::max(8, int(14 * s)), QFont::Weight::Bold));
-    m_backButton->setFont(cachedFont(std::max(10, int(17 * s)), QFont::Weight::Bold));
+        sl->setFont(cachedFont(std::max(8, int(18 * s))));
+    m_resolutionCombo->setFont(cachedFont(std::max(8, int(18 * s))));
+    m_resolutionCombo->view()->setFont(cachedFont(std::max(8, int(18 * s))));
+    m_fullscreenCheckbox->setFont(cachedFont(std::max(8, int(18 * s)), QFont::Weight::Bold));
+    m_targetEdit->setFont(cachedFont(std::max(8, int(18 * s))));
+    m_resetButton->setFont(cachedFont(std::max(8, int(18 * s)), QFont::Weight::Bold));
+    m_langToggle->setFont(cachedFont(std::max(8, int(18 * s)), QFont::Weight::Bold));
+    m_backButton->setFont(cachedFont(std::max(10, int(20 * s)), QFont::Weight::Bold));
 
     m_popupBigFont = cachedFont(28, QFont::Weight::Bold);
     m_popupSmallFont = cachedFont(20, QFont::Weight::Bold);

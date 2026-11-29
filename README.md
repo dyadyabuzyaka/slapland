@@ -8,7 +8,8 @@
 A small arcade game about octopuses and falling ice blocks.
 
 ![Menu](slapland_screenshot1.png)
-![Gameplay](slapland_screenshot2.png)
+![Gameplay Day](slapland_screenshot2.png)
+![Gameplay Night](slapland_screenshot3.png)
 
 ---
 
@@ -50,7 +51,7 @@ runs fine either way.
 | Key | Action |
 |---|---|
 | Mouse | Move the blue octopus |
-| `Esc` | Menu / back |
+| `Esc` | Menu |
 | `M` | Mute |
 | `P` | Stop |
 | `O` | Freeze the sky cycle |

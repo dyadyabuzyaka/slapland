@@ -156,7 +156,7 @@ inline QString langText(const QString &lang, const QString &key)
                                                                          {"font_size",      "Шрифт"},
                                                                          {"game_speed",     "Скорость"},
                                                                          {"resolution",     "Разрешение"},
-                                                                         {"fullscreen",     "Полноэкранный режим"},
+                                                                         {"fullscreen",     "На весь экран"},
                                                                          {"pause",          "ПАУЗА"},
                                                                          {"game_over",      "ПРОИГРЫШ"},
                                                                          {"settings_title", "НАСТРОЙКИ"},

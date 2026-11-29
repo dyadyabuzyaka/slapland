@@ -7,12 +7,11 @@ CMakeFiles/
 cmake_install.cmake
 install_manifest.txt
 Makefile
-
 .qtc_clangd/
 CMakeLists.txt.user*
-
 AppDir/
 dist/
 *.AppImage
 *.zip
+runtime-x86_64
 

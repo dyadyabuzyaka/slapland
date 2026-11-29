@@ -1119,12 +1119,12 @@ void CharacterManager::buildOctopusLegs(const Octopus &o, Leg *legs) const
         double c2Y = tipY0 - 8.0;
 
         if (reach > 0.001) {
-            const double near = clampd(0.5 + 0.5 * side * dirX, 0.0, 1.0);
+            const double nearF = clampd(0.5 + 0.5 * side * dirX, 0.0, 1.0);
             const double pulse = 0.55
                                  + 0.45 * std::sin(o.reachPhase
                                                    + double(i) * 1.1
                                                    + o.seed * 0.7);
-            const double len = REACH_LEN * reach * near * pulse;
+            const double len = REACH_LEN * reach * nearF * pulse;
             tipX += dirX * len;
             tipY += dirY * len * 0.8;
             c2X += dirX * len * 0.45;
